@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Double Happiness Character Design Generator</title>
+    <style>
+        :root {
+            --coral-red: #FF7F50;
+            --white: #FFFFFF;
+            --black: #000000;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background-color: var(--white);
+            color: var(--black);
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        h1 {
+            font-size: 48px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--black);
+        }
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .input-group label {
+            flex: 0 0 120px;
+            margin-bottom: 0;
+            margin-right: 10px;
+        }
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrapper input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .clear-button {
+            width: 100px;
+            padding: 12px 16px;
+            font-size: 16px;
+            background-color: #f0f0f0;
+            color: var(--black);
+            border: 1px solid var(--coral-red);
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            height: 100%; /* 确保按钮高度与输入框一致 */
+        }
+        .clear-button:hover {
+            background-color: #e0e0e0;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--black);
+        }
+        input, select, button {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 1px solid var(--coral-red);
+            border-radius: 12px;
+            background-color: var(--white);
+            color: var(--black);
+            transition: all 0.3s ease;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--coral-red);
+            box-shadow: 0 0 0 4px rgba(255, 127, 80, 0.1);
+        }
+        button {
+            background-color: var(--coral-red);
+            color: var(--white);
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #FF6347;
+        }
+        #togglePromptPanel {
+            background-color: var(--white);
+            color: var(--black);
+            border: 1px solid var(--coral-red);
+            margin-bottom: 20px; /* 增加下方间距 */
+        }
+        #togglePromptPanel:hover {
+            background-color: #FFF5EE;
+        }
+        .prompt-panel {
+            max-height: 300px;
+            overflow-y: auto;
+            background-color: #FFF5EE;
+            border-radius: 18px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        .prompt-category {
+            margin-bottom: 10px; /* 减小类别之间的间距 */
+        }
+        .prompt-category h3 {
+            font-size: 16px; /* 减小标题字体大小 */
+            margin-bottom: 5px;
+        }
+        .prompt-tags {
+            display: flex;
+            flex-wrap: wrap; /* 允许换行 */
+            gap: 5px;
+            padding-bottom: 5px;
+        }
+        .prompt-tag {
+            background-color: var(--white);
+            border: 1px solid var(--coral-red);
+            border-radius: 20px;
+            padding: 4px 8px; /* 减小内边距 */
+            font-size: 12px; /* 减小字体大小 */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--black);
+            flex: 0 0 auto;
+            margin-right: 5px; /* 减小右边距 */
+            white-space: nowrap;
+            max-width: 25%; /* 设置最大宽度为原来的四分之一 */
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .prompt-tag:hover {
+            background-color: var(--coral-red);
+            color: var(--white);
+        }
+        #result, #historyImages, #favorites {
+            margin-top: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        #result img, #historyImages img, #favorites img {
+            max-width: 200px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        #loadingIndicator {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 500;
+            display: none;
+            color: var(--black);
+        }
+        .image-container {
+            display: inline-block;
+            margin: 10px;
+            width: 200px;
+        }
+        .image-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+        .favorite-button {
+            width: 100%;
+            margin-top: 5px;
+        }
+        .scroll-container {
+            width: 100%;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 10px 0;
+        }
+        .scroll-content {
+            display: inline-block;
+        }
+        .scroll-content img {
+            width: 200px;
+            height: auto;
+            margin-right: 10px;
+            vertical-align: top;
+        }
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .button-group button {
+            flex: 1;
+        }
+        #historyImages, #favorites {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Double Happiness Character Design Generator</h1>
+        <div class="input-group">
+            <label for="prompt">Prompt:</label>
+            <div class="input-wrapper">
+                <input type="text" id="prompt" value="Frameless,double layer,Xi character,flower,Font Graphics Fusion,love,red,gold,red non-woven fabric,golden cardboard,Door stickers,wall stickers">
+                <button class="clear-button" onclick="clearPrompt()">Clear</button>
+            </div>
+        </div>
+        <button id="togglePromptPanel" onclick="togglePromptPanel()">Show/Hide Prompt Panel</button>
+        <div class="prompt-panel" id="promptPanel">
+            <!-- Prompt panel will be dynamically generated here -->
+        </div>
+        <div class="input-group">
+            <label for="seed">Seed (-1 for random):</label>
+            <div class="input-wrapper">
+                <input type="number" id="seed" value="-1">
+            </div>
+        </div>
+        <div class="input-group">
+            <label for="steps">Steps:</label>
+            <div class="input-wrapper">
+                <input type="number" id="steps" value="20">
+            </div>
+        </div>
+        <div class="input-group">
+            <label for="cfg">CFG Scale:</label>
+            <div class="input-wrapper">
+                <input type="number" id="cfg" value="8">
+            </div>
+        </div>
+        <div class="input-group">
+            <label for="batchSize">Number of images to generate:</label>
+            <div class="input-wrapper">
+                <select id="batchSize">
+                    <option value="1">1 image</option>
+                    <option value="4">4 images</option>
+                    <option value="8">8 images</option>
+                </select>
+            </div>
+        </div>
+        <div class="button-group">
+            <button onclick="generateImage()">Generate Image</button>
+            <button onclick="toggleHistory()">View History</button>
+            <button onclick="toggleFavorites()">View Favorites</button>
+        </div>
+        <div id="loadingIndicator">Generating image, please wait...</div>
+        <div id="result"></div>
+        <div id="historyImages"></div>
+        <div id="favorites"></div>
+    </div>
+
+    <script>
+        function getRandomSeed() {
+            return Math.floor(Math.random() * 2147483647);
+        }
+
+        let promptPanelVisible = false;
+        function togglePromptPanel() {
+            const panel = document.getElementById('promptPanel');
+            const button = document.getElementById('togglePromptPanel');
+            if (promptPanelVisible) {
+                panel.style.display = 'none';
+                button.textContent = 'Show Prompt Panel';
+            } else {
+                panel.style.display = 'block';
+                button.textContent = 'Hide Prompt Panel';
+            }
+            promptPanelVisible = !promptPanelVisible;
+        }
+
+        async function generateImage() {
+            const generateButton = document.querySelector('button');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            generateButton.disabled = true;
+            loadingIndicator.style.display = 'block';
+            document.getElementById('result').innerHTML = '';
+
+            try {
+                const prompt = document.getElementById('prompt').value;
+                const steps = parseInt(document.getElementById('steps').value);
+                const cfg = parseFloat(document.getElementById('cfg').value);
+                const batchSize = parseInt(document.getElementById('batchSize').value);
+
+                for (let i = 0; i < batchSize; i++) {
+                    const seed = getRandomSeed();
+                    console.log(`Generating image ${i + 1}, using seed:`, seed);
+
+                    apiData["3"].inputs.seed = seed;
+                    apiData["3"].inputs.steps = steps;
+                    apiData["3"].inputs.cfg = cfg;
+                    apiData["6"].inputs.text = prompt;
+                    apiData["5"].inputs.batch_size = 1;
+
+                    const queueResponse = await fetch('http://127.0.0.1:8188/prompt', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ prompt: apiData })
+                    });
+
+
+                    if (!queueResponse.ok) {
+                        throw new Error(`API request failed: ${queueResponse.status} ${queueResponse.statusText}`);
+                    }
+
+                    const queueResult = await queueResponse.json();
+                    const promptId = queueResult.prompt_id;
+
+                    let attempts = 0;
+                    const maxAttempts = 30;
+
+                    while (attempts < maxAttempts) {
+                        const historyResponse = await fetch(`http://127.0.0.1:8188/history/${promptId}`);
+                        
+                        if (!historyResponse.ok) {
+                            console.warn(`Failed to get history: ${historyResponse.status} ${historyResponse.statusText}`);
+                            attempts++;
+                            await new Promise(resolve => setTimeout(resolve, 1000));
+                            continue;
+                        }
+
+                        const historyResult = await historyResponse.json();
+
+                        if (historyResult && historyResult[promptId]) {
+                            const promptData = historyResult[promptId];
+
+                            if (promptData.outputs && promptData.outputs["13"] && promptData.outputs["13"].images) {
+                                const imageUrl = `http://127.0.0.1:8188/view?filename=${promptData.outputs["13"].images[0].filename}`;
+                                const imgContainer = document.createElement('div');
+                                imgContainer.className = 'image-container';
+                                
+                                const img = document.createElement('img');
+                                img.src = imageUrl + '&t=' + new Date().getTime();
+                                
+                                const favoriteButton = document.createElement('button');
+                                favoriteButton.textContent = 'Favorite';
+                                favoriteButton.className = 'favorite-button';
+                                favoriteButton.onclick = () => addToFavorites(imageUrl);
+                                
+                                imgContainer.appendChild(img);
+                                imgContainer.appendChild(favoriteButton);
+                                document.getElementById('result').appendChild(imgContainer);
+                                
+                                break;
+                            } else if (promptData.executed) {
+                                console.log('Task executed, but no image information found');
+                                break;
+                            }
+                        }
+
+                        attempts++;
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                    }
+
+                    if (attempts >= maxAttempts) {
+                        throw new Error('Waiting for task to complete timed out');
+                    }
+                }
+            } catch (error) {
+                console.error('An error occurred:', error);
+                alert(`An error occurred while generating the image: ${error.message}`);
+            } finally {
+                generateButton.disabled = false;
+                loadingIndicator.style.display = 'none';
+            }
+        }
+
+        function addToFavorites(imageUrl) {
+            let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            if (!favorites.includes(imageUrl)) {
+                favorites.push(imageUrl);
+                localStorage.setItem('favorites', JSON.stringify(favorites));
+                alert('Added to favorites!');
+            } else {
+                alert('This image is already in favorites!');
+            }
+        }
+
+        let historyVisible = false;
+        let favoritesVisible = false;
+
+        function toggleHistory() {
+            const historyContainer = document.getElementById('historyImages');
+            historyVisible = !historyVisible;
+            if (historyVisible) {
+                loadHistory();
+                historyContainer.style.display = 'block';
+            } else {
+                historyContainer.style.display = 'none';
+            }
+        }
+
+        function toggleFavorites() {
+            const favoritesContainer = document.getElementById('favorites');
+            favoritesVisible = !favoritesVisible;
+            if (favoritesVisible) {
+                showFavorites();
+                favoritesContainer.style.display = 'block';
+            } else {
+                favoritesContainer.style.display = 'none';
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const historyResponse = await fetch('http://127.0.0.1:8188/history');
+                if (!historyResponse.ok) {
+                    throw new Error(`Failed to get history: ${historyResponse.status} ${historyResponse.statusText}`);
+                }
+                const historyData = await historyResponse.json();
+                const historyContainer = document.getElementById('historyImages');
+                historyContainer.innerHTML = '<h2>History</h2><div class="scroll-container"><div class="scroll-content"></div></div>';
+                const scrollContent = historyContainer.querySelector('.scroll-content');
+
+                Object.values(historyData).reverse().forEach(item => {
+                    if (item.outputs && item.outputs["13"] && item.outputs["13"].images) {
+                        const imageUrl = `http://127.0.0.1:8188/view?filename=${item.outputs["13"].images[0].filename}`;
+                        const img = document.createElement('img');
+                        img.src = imageUrl;
+                        img.onclick = () => {
+                            document.getElementById('result').innerHTML = '';
+                            const largeImg = document.createElement('img');
+                            largeImg.src = imageUrl;
+                            largeImg.style.maxWidth = '100%';
+                            document.getElementById('result').appendChild(largeImg);
+                        };
+                        scrollContent.appendChild(img);
+                    }
+                });
+            } catch (error) {
+                console.error('An error occurred while loading history:', error);
+                alert(`An error occurred while loading history: ${error.message}`);
+            }
+        }
+
+        function showFavorites() {
+            const favoritesContainer = document.getElementById('favorites');
+            favoritesContainer.innerHTML = '<h2>Favorites</h2><div class="scroll-container"><div class="scroll-content"></div></div>';
+            const scrollContent = favoritesContainer.querySelector('.scroll-content');
+            const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            favorites.forEach(imageUrl => {
+                const img = document.createElement('img');
+                img.src = imageUrl;
+                img.onclick = () => {
+                    document.getElementById('result').innerHTML = '';
+                    const largeImg = document.createElement('img');
+                    largeImg.src = imageUrl;
+                    largeImg.style.maxWidth = '100%';
+                    document.getElementById('result').appendChild(largeImg);
+                };
+                scrollContent.appendChild(img);
+            });
+        }
+
+        const promptCategories = {
+            "Frame Style": {
+                "Frameless": "Frameless",
+                "Single layer": "Single layer",
+                "Double layer": "Double layer",
+                "Multi-layer": "Multi-layer",
+                "Circular": "Circular",
+                "Square": "Square",
+                "Oval": "Oval",
+                "Heart-shaped": "Heart-shaped"
+            },
+            "Main Elements": {
+                "Xi character": "Xi character",
+                "Flower": "Flower",
+                "Font Graphics Fusion": "Font Graphics Fusion",
+                "Dragon": "Dragon",
+                "Phoenix": "Phoenix",
+                "Peony": "Peony",
+                "Lotus": "Lotus"
+            },
+            "Secondary Elements": {
+                "Love": "Love",
+                "Bow": "Bow",
+                "Cloud pattern": "Cloud pattern",
+                "Ruyi": "Ruyi",
+                "Copper coin": "Copper coin",
+                "Lantern": "Lantern"
+            },
+            "Colors": {
+                "Red": "Red",
+                "Gold": "Gold",
+                "Pink": "Pink",
+                "Green": "Green",
+                "Blue": "Blue",
+                "Purple": "Purple"
+            },
+            "Materials": {
+                "Red non-woven fabric": "Red non-woven fabric",
+                "Golden cardboard": "Golden cardboard",
+                "Sequins": "Sequins",
+                "Velvet": "Velvet",
+                "Silk": "Silk",
+                "Plastic": "Plastic"
+            },
+            "Application Scenarios": {
+                "Door stickers": "Door stickers",
+                "Wall stickers": "Wall stickers",
+                "Window flower": "Window flower",
+                "Table decoration": "Table decoration",
+                "Bedside decoration": "Bedside decoration",
+                "TV background wall": "TV background wall"
+            },
+            "Image Types": {
+                "Illustration": "Illustration",
+                "Paper-cut": "Paper-cut",
+                "Ink painting": "Ink painting",
+                "Traditional Chinese painting": "Traditional Chinese painting",
+                "3D rendering": "3D rendering"
+            },
+            "Structure": {
+                "Symmetrical": "Symmetrical",
+                "Circular": "Circular",
+                "Square": "Square",
+                "Radial": "Radial",
+                "Spiral": "Spiral",
+                "Grid": "Grid"
+            },
+            "Style": {
+                "Traditional": "Traditional",
+                "Modern": "Modern",
+                "Minimalist": "Minimalist",
+                "Luxurious": "Luxurious",
+                "Cartoon": "Cartoon",
+                "Retro": "Retro"
+            }
+        };
+
+        function generatePromptPanel() {
+            const panel = document.getElementById('promptPanel');
+            for (const [category, tags] of Object.entries(promptCategories)) {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'prompt-category';
+                categoryDiv.innerHTML = `<h3>${category}</h3>`;
+                const tagsDiv = document.createElement('div');
+                tagsDiv.className = 'prompt-tags';
+                for (const [chineseTag, englishTag] of Object.entries(tags)) {
+                    const tagButton = document.createElement('button');
+                    tagButton.className = 'prompt-tag';
+                    tagButton.textContent = chineseTag;
+                    tagButton.onclick = () => addPrompt(englishTag);
+                    tagsDiv.appendChild(tagButton);
+                }
+                categoryDiv.appendChild(tagsDiv);
+                panel.appendChild(categoryDiv);
+            }
+        }
+
+        function addPrompt(prompt) {
+            const promptInput = document.getElementById('prompt');
+            if (promptInput.value) {
+                promptInput.value += ', ' + prompt;
+            } else {
+                promptInput.value = prompt;
+            }
+        }
+
+        function clearPrompt() {
+            document.getElementById('prompt').value = '';
+        }
+
+        window.onload = function() {
+            generatePromptPanel();
+            document.getElementById('togglePromptPanel').onclick = togglePromptPanel;
+            document.querySelector('button[onclick="generateImage()"]').onclick = generateImage;
+            document.querySelector('button[onclick="toggleHistory()"]').onclick = toggleHistory;
+            document.querySelector('button[onclick="toggleFavorites()"]').onclick = toggleFavorites;
+        };
+
+        const apiData = {
+            "3": {
+                "inputs": {
+                    "seed": 493372077446382,
+                    "steps": 20,
+                    "cfg": 8,
+                    "sampler_name": "euler",
+                    "scheduler": "normal",
+                    "denoise": 1,
+                    "model": ["11", 0],
+                    "positive": ["6", 0],
+                    "negative": ["7", 0],
+                    "latent_image": ["5", 0]
+                },
+                "class_type": "KSampler"
+            },
+            "4": {
+                "inputs": {
+                    "ckpt_name": "AWPainting_v1.5.safetensors"
+                },
+                "class_type": "CheckpointLoaderSimple"
+            },
+            "5": {
+                "inputs": {
+                    "width": 512,
+                    "height": 512,
+                    "batch_size": 1
+                },
+                "class_type": "EmptyLatentImage"
+            },
+            "6": {
+                "inputs": {
+                    "text": "Frameless,double layer,Xi character,flower,Font Graphics Fusion,love,red,gold,red non-woven fabric,golden cardboard,Door stickers,wall stickers",
+                    "clip": ["11", 1]
+                },
+                "class_type": "CLIPTextEncode"
+            },
+            "7": {
+                "inputs": {
+                    "text": "",
+                    "clip": ["11", 1]
+                },
+                "class_type": "CLIPTextEncode"
+            },
+            "8": {
+                "inputs": {
+                    "samples": ["3", 0],
+                    "vae": ["4", 2]
+                },
+                "class_type": "VAEDecode"
+            },
+            "11": {
+                "inputs": {
+                    "lora_name": "20240926-1727317568057-000008.safetensors",
+                    "strength_model": 1,
+                    "strength_clip": 1,
+                    "model": ["4", 0],
+                    "clip": ["4", 1]
+                },
+                "class_type": "LoraLoader"
+            },
+            "13": {
+                "inputs": {
+                    "filename_prefix": "ComfyUI",
+                    "images": ["8", 0]
+                },
+                "class_type": "SaveImage"
+            }
+        };
+    </script>
+</body>
+</html>
